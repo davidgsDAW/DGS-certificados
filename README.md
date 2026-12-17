@@ -20,19 +20,27 @@ DGS-certificados/
     ├── .env.example
     ├── install_apache.sh
     └── setup_selfsigned_certificate.sh
+
 .gitignore: evita subir al repositorio el archivo scripts/.env y cualquier clave privada (*.key).
+
 conf/000-default.conf: plantilla del Virtual Host HTTP (puerto 80) con la regla de reescritura para redirigir permanentemente (301) todo el tráfico a HTTPS.
+
 conf/practica-https-ssl.conf: plantilla del Virtual Host HTTPS (puerto 443) con SSLEngine on y las rutas al certificado y clave privada.
+
 scripts/.env.example: plantilla con las variables de ejemplo (dominio, IP elástica, datos del sujeto, días de validez y rutas).
+
 scripts/install_apache.sh: comprueba con dpkg -s apache2 si Apache ya está instalado; si no lo está, lo instala con apt sin intervención del usuario y deja el servicio habilitado y activo.
+
 scripts/setup_selfsigned_certificate.sh: comprueba que Apache esté instalado, carga las variables de .env, genera el certificado autofirmado con openssl incluyendo subjectAltName (dominio e IP elástica), copia las plantillas de conf/ a /etc/apache2/sites-available/, sustituye el dominio con sed, habilita ssl, rewrite y el sitio HTTPS, valida con apache2ctl configtest y reinicia Apache.
+
 3. Pasos realizados
 Preparación en AWS: creación de la instancia EC2 Ubuntu Server LTS, configuración del Security Group (puertos 22, 80 y 443), asociación de la Elastic IP (54.84.166.1) y clonado del repositorio.
 Instalación de Apache: ejecución de sudo ./scripts/install_apache.sh para instalar el servicio de forma idempotente (una segunda ejecución detecta que ya está instalado y no hace nada).
 Configuración de HTTPS: creación de scripts/.env (a partir de .env.example) y ejecución de sudo ./scripts/setup_selfsigned_certificate.sh.
 Resolución local: adición de la línea 54.84.166.1 practica-https.test en el archivo hosts del equipo cliente (/etc/hosts en Linux/macOS o C:\Windows\System32\drivers\etc\hosts en Windows).
 Verificación: comprobación del acceso por http:// (redirección 301) y por https:// tanto con el dominio como con la IP.
-4. Fundamentos clave
+
+5. Fundamentos clave
 Certificado autofirmado vs. CA: el cifrado es igual de fuerte, pero al estar firmado por el propio servidor el navegador muestra un aviso de seguridad porque no confía en el emisor.
 Importancia del SAN: los navegadores modernos validan el dominio/IP en la extensión subjectAltName (SAN) y no en el campo CN (Common Name).
 Seguridad de la clave privada: nunca debe salir del servidor; se guarda en /etc/ssl/private/ con permisos restringidos y no se sube a GitHub.
