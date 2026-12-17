@@ -43,16 +43,3 @@ DGS-certificados/
 * **Certificado autofirmado vs. CA:** el cifrado es igual de fuerte, pero al estar firmado por el propio servidor el navegador muestra un aviso de seguridad porque no confía en el emisor.
 * **Importancia del SAN:** los navegadores modernos validan el dominio/IP en la extensión `subjectAltName` (SAN) y no en el campo `CN` (*Common Name*).
 * **Seguridad de la clave privada:** nunca debe salir del servidor; se guarda en `/etc/ssl/private/` con permisos restringidos y no se sube a GitHub.
-
-## 5. Verificación y evidencias
-| Nº | Comprobación | Comando o acción | Resultado esperado |
-| :--- | :--- | :--- | :--- |
-| **1** | Instalación de Apache | `sudo ./scripts/install_apache.sh` y `systemctl status apache2` | Apache instalado sin preguntas; servicio `active (running)` y `enabled`. |
-| **2** | Reejecución del script | `sudo ./scripts/install_apache.sh` (segunda vez) | Mensaje `Apache ya está instalado.` sin reinstalar nada. |
-| **3** | Sujeto, validez y SAN | `openssl x509 -in /etc/ssl/certs/apache-selfsigned.crt -noout -subject -dates -ext subjectAltName` | Datos del `.env`, 365 días de validez y dominio + IP en el SAN. |
-| **4** | Sintaxis de Apache | `sudo apache2ctl configtest` | `Syntax OK`. |
-| **5** | Puertos a la escucha | `sudo ss -tlnp \| grep apache2` | Apache escuchando en los puertos `80` y `443`. |
-| **6** | Redirección HTTP → HTTPS | `curl -I http://practica-https.test` | `HTTP/1.1 301` y cabecera `Location: https://...`. |
-| **7** | Respuesta HTTPS | `curl -kI https://practica-https.test` | `HTTP/1.1 200 OK`. |
-| **8** | Negociación TLS | `openssl s_client -connect practica-https.test:443 -servername practica-https.test < /dev/null` | Versión TLS, cifrado y certificado presentado. |
-| **9** | Navegador | Acceso a `https://practica-https.test` | Aviso de CA no confiable; tras aceptarlo se muestra la web y el detalle del certificado. |
